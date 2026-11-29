@@ -41,7 +41,7 @@
     "@changesets/config": "4.1.0",
     "@kachkaev/prettier-config": "workspace:*",
     "@manypkg/cli": "0.25.1",
-    "cspell": "10.5.2",
+    "cspell": "10.6.0",
     "husky": "9.1.7",
     "knip": "6.47.0",
     "lint-staged": "17.6.3",
