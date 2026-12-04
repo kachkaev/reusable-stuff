@@ -3,8 +3,8 @@
   "access": "public",
   "baseBranch": "main",
   "changelog": [
-    "@changesets/changelog-github",
-    { "repo": "kachkaev/reusable-stuff", "disableThanks": true }
+    "./changelog.mjs",
+    { "repo": "kachkaev/reusable-stuff", "authorsWithoutThanks": ["kachkaev"] }
   ],
   "commit": false,
   "fixed": [["@kachkaev/eslint-config-*"]],
