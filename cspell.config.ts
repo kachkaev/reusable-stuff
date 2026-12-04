@@ -9,6 +9,10 @@ export default defineConfig({
       addWords: true,
     },
   ],
+  ignoreRegExpList: [
+    // GitHub handles in links, e.g. the changelog's "Thanks [@login](…)!"
+    String.raw`/\[@[\w-]+\]\(https:\/\/github\.com\/[\w-]+\)/g`,
+  ],
   ignorePaths: [
     // Ignored via .git/info/exclude rather than .gitignore, which CSpell does not read
     ".claude/worktrees/**",
