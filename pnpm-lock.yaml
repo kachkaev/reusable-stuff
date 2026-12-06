@@ -298,8 +298,8 @@ importers:
         specifier: ^7.1.1
         version: 7.1.1(eslint@10.16.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
       tailwind-csstree:
-        specifier: ^0.4.2
-        version: 0.4.2(@eslint/css@2.0.1)
+        specifier: ^0.4.3
+        version: 0.4.3(@eslint/css@2.0.1)
     devDependencies:
       '@tsconfig/node-ts':
         specifier: 23.6.5
@@ -3242,8 +3242,8 @@ packages:
       '@eslint/css':
         optional: true
 
-  tailwind-csstree@0.4.2:
-    resolution: {integrity: sha512-/MJ9nTN/Eq7A4B7ycNoVAqh6LzW+813U11EDOj2ytGvZYt1YpU4L7BGZ6ZpHKyAtamRfRczJouK9wB3Q4Skw1Q==}
+  tailwind-csstree@0.4.3:
+    resolution: {integrity: sha512-M5ZXh9OSO55lcI4L1cZFJUkD3CGUu4Fwcv2O76JJdoAnj3A8neky5mNcdTiQmUQxtl8Z4yZoqY9dOZg1jvhqaw==}
     engines: {node: '>=18.18'}
     peerDependencies:
       '@eslint/css': '>=1.0.0'
@@ -6640,7 +6640,7 @@ snapshots:
     optionalDependencies:
       '@eslint/css': 2.0.1
 
-  tailwind-csstree@0.4.2(@eslint/css@2.0.1):
+  tailwind-csstree@0.4.3(@eslint/css@2.0.1):
     optionalDependencies:
       '@eslint/css': 2.0.1
 
