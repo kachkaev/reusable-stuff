@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared Renovate preset for kachkaev’s repos, consumed as `github>kachkaev/reusable-stuff:renovate-preset`. The top-level `minimumReleaseAge` is the floor that keeps Renovate from proposing a version pnpm would refuse to lock, so it must stay in sync with the same option in each repo’s pnpm-workspace.yaml. Rules below may raise it, never lower it.",
+  "description": "Shared Renovate preset for kachkaev’s repos, consumed as `github>kachkaev/reusable-stuff:renovate-preset`. The top-level `minimumReleaseAge` is the floor that keeps Renovate from proposing a version pnpm would refuse to lock, so it must stay in sync with the same option in each repo’s pnpm-workspace.yaml. Rules below may raise it, never lower it. `prHourlyLimit` is `0` because the Mend-hosted app runs each repo only every four hours or so, so an hourly cap of 1 meant one new PR per run. `prConcurrentLimit` is the throttle instead; an hourly cap only slows how fast PRs that need attention, such as a linter update with new errors, fill the slots, it never stops them. In repos with “Allow auto-merge” enabled and a ruleset that requires every CI job, Renovate turns on GitHub’s auto-merge for automerge PRs (`platformAutomerge`), so each merges minutes after its checks pass and a slot is held mostly by PRs that need attention; elsewhere Renovate merges only one or two PRs per run itself, and green PRs waiting their turn fill the slots.",
   "extends": [
     "config:recommended",
     ":dependencyDashboardApproval",
@@ -105,7 +105,7 @@
     }
   ],
   "prConcurrentLimit": 5,
-  "prHourlyLimit": 1,
+  "prHourlyLimit": 0,
   "rangeStrategy": "pin",
   "timezone": "Etc/UTC"
 }
