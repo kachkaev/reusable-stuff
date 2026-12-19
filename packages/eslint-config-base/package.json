@@ -35,7 +35,7 @@
     "@tsconfig/node-ts": "23.6.5",
     "@tsconfig/strictest": "2.0.9",
     "@types/node": "24.19.5",
-    "@typescript/native": "npm:typescript@7.0.2",
+    "@typescript/native": "npm:typescript@7.1.2",
     "eslint": "10.17.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
