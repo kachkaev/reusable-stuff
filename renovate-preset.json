@@ -1,6 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared Renovate preset for kachkaev’s repos, consumed as `github>kachkaev/reusable-stuff:renovate-preset`. The top-level `minimumReleaseAge` is the floor that keeps Renovate from proposing a version pnpm would refuse to lock, so it must stay in sync with the same option in each repo’s pnpm-workspace.yaml. Rules below may raise it, never lower it. `prHourlyLimit` is `0` because the Mend-hosted app runs each repo only every four hours or so, so an hourly cap of 1 meant one new PR per run. `prConcurrentLimit` is the throttle instead; an hourly cap only slows how fast PRs that need attention, such as a linter update with new errors, fill the slots, it never stops them. In repos with “Allow auto-merge” enabled and a ruleset that requires every CI job, Renovate turns on GitHub’s auto-merge for automerge PRs (`platformAutomerge`), so each merges minutes after its checks pass and a slot is held mostly by PRs that need attention; elsewhere Renovate merges only one or two PRs per run itself, and green PRs waiting their turn fill the slots.",
+  "description": [
+    "Shared Renovate preset for kachkaev’s repos, consumed as `github>kachkaev/reusable-stuff:renovate-preset`.",
+    "The top-level `minimumReleaseAge` is the floor that keeps Renovate from proposing a version pnpm would refuse to lock, so it must stay in sync with the same option in each repo’s pnpm-workspace.yaml.",
+    "Rules below may raise it, never lower it.",
+    "`prHourlyLimit` is `0` because the Mend-hosted app runs each repo only every four hours or so, so an hourly cap of 1 meant one new PR per run.",
+    "`prConcurrentLimit` is the throttle instead; an hourly cap only slows how fast PRs that need attention, such as a linter update with new errors, fill the slots, it never stops them.",
+    "In repos with “Allow auto-merge” enabled and a ruleset that requires every CI job, Renovate turns on GitHub’s auto-merge for automerge PRs (`platformAutomerge`), so each merges minutes after its checks pass and a slot is held mostly by PRs that need attention; elsewhere Renovate merges only one or two PRs per run itself, and green PRs waiting their turn fill the slots."
+  ],
   "extends": [
     "config:recommended",
     ":dependencyDashboardApproval",
@@ -9,7 +16,14 @@
     "helpers:pinGitHubActionDigestsToSemver"
   ],
   "lockFileMaintenance": {
-    "description": "Refresh lock files on Monday mornings without waiting for dashboard approval, then approve and automerge the PR once its checks pass. None of the package rules below match a lock file maintenance upgrade, which has no package name or dependency type, so `autoApprove` and `automerge` are set here; without them the weekly PR stays open until someone merges it by hand. The top-level `:dependencyDashboardApproval` would otherwise park this under “Pending Approval” every week; `:maintainLockFilesWeekly` is not used because it only enables the job and takes the default schedule. `minimumReleaseAgeBehaviour` is overridden because a lock file maintenance branch carries one synthetic upgrade per package file with no `releaseTimestamp` — Renovate delegates the resolution to the package manager and never looks up individual releases. Under the default `timestamp-required`, the inherited top-level `minimumReleaseAge` therefore makes `renovate/stability-days` pending forever, so the weekly PR can never be merged. `timestamp-optional` lets a timestamp-less upgrade count as stable; the 8 hour floor is still enforced here, because pnpm applies its own `minimumReleaseAge` from pnpm-workspace.yaml while regenerating the lock file.",
+    "description": [
+      "Refresh lock files on Monday mornings without waiting for dashboard approval, then approve and automerge the PR once its checks pass.",
+      "None of the package rules below match a lock file maintenance upgrade, which has no package name or dependency type, so `autoApprove` and `automerge` are set here; without them the weekly PR stays open until someone merges it by hand.",
+      "The top-level `:dependencyDashboardApproval` would otherwise park this under “Pending Approval” every week; `:maintainLockFilesWeekly` is not used because it only enables the job and takes the default schedule.",
+      "`minimumReleaseAgeBehaviour` is overridden because a lock file maintenance branch carries one synthetic upgrade per package file with no `releaseTimestamp` — Renovate delegates the resolution to the package manager and never looks up individual releases.",
+      "Under the default `timestamp-required`, the inherited top-level `minimumReleaseAge` therefore makes `renovate/stability-days` pending forever, so the weekly PR can never be merged.",
+      "`timestamp-optional` lets a timestamp-less upgrade count as stable; the 8 hour floor is still enforced here, because pnpm applies its own `minimumReleaseAge` from pnpm-workspace.yaml while regenerating the lock file."
+    ],
     "autoApprove": true,
     "automerge": true,
     "dependencyDashboardApproval": false,
@@ -20,16 +34,28 @@
   "minimumReleaseAge": "8 hours",
   "packageRules": [
     {
-      "description": "The top-level `pin` range strategy applies to every dependency type, including ones that are ranges by design: `engines` describes which runtimes a package supports rather than a version to install, `peerDependencies` describes compatibility, and the `node-version` input of `actions/setup-node` names a release line. Pinning those produces PRs like `>=22.15.0` → `v26.8.1` and `22` → `22.23.2`, which narrow guarantees instead of updating anything. Restoring `auto` for them leaves in-range releases alone and only proposes out-of-range updates.",
+      "description": [
+        "The top-level `pin` range strategy applies to every dependency type, including ones that are ranges by design: `engines` describes which runtimes a package supports rather than a version to install, `peerDependencies` describes compatibility, and the `node-version` input of `actions/setup-node` names a release line.",
+        "Pinning those produces PRs like `>=22.15.0` → `v26.8.1` and `22` → `22.23.2`, which narrow guarantees instead of updating anything.",
+        "Restoring `auto` for them leaves in-range releases alone and only proposes out-of-range updates."
+      ],
       "matchDepTypes": ["engines", "peerDependencies", "uses-with"],
       "rangeStrategy": "auto"
     },
     {
-      "description": "A pin update (`^4.0.0` → `4.0.0`) carries no `releaseTimestamp`: Renovate builds it from the version already in the lock file instead of looking up a release, so there is nothing whose age it could measure. Under the default `timestamp-required`, the top-level `minimumReleaseAge` therefore makes `renovate/stability-days` pending forever on every “Pin dependencies” PR. `timestamp-optional` lets a pin count as stable; it installs nothing new, as the version it pins to is the one already locked, so no release skips the 8 hour floor.",
+      "description": [
+        "A pin update (`^4.0.0` → `4.0.0`) carries no `releaseTimestamp`: Renovate builds it from the version already in the lock file instead of looking up a release, so there is nothing whose age it could measure.",
+        "Under the default `timestamp-required`, the top-level `minimumReleaseAge` therefore makes `renovate/stability-days` pending forever on every “Pin dependencies” PR.",
+        "`timestamp-optional` lets a pin count as stable; it installs nothing new, as the version it pins to is the one already locked, so no release skips the 8 hour floor."
+      ],
       "matchUpdateTypes": ["pin"],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
+      "description": [
+        "Open updates of pnpm itself at weekends without dashboard approval, and automerge them.",
+        "This covers every update type, majors included, except in `engines`, where a rule below asks for approval."
+      ],
       "autoApprove": true,
       "automerge": true,
       "dependencyDashboardApproval": false,
@@ -39,6 +65,11 @@
       "schedule": ["every weekend"]
     },
     {
+      "description": [
+        "Open patch updates of npm packages at weekends without dashboard approval, and automerge them.",
+        "The rule skips every version that starts with `0.`, such as `0.4.1`; those in devDependencies are still automerged by the next rule.",
+        "Ranges such as `^0.4.1` or `~0.4.1` do not start with `0.`, so they are not skipped."
+      ],
       "autoApprove": true,
       "automerge": true,
       "dependencyDashboardApproval": false,
@@ -49,6 +80,10 @@
       "schedule": ["every weekend"]
     },
     {
+      "description": [
+        "Open updates of npm devDependencies at weekends without dashboard approval, and automerge them.",
+        "This covers every update type, majors included, unless a rule below says otherwise."
+      ],
       "autoApprove": true,
       "automerge": true,
       "dependencyDashboardApproval": false,
@@ -58,6 +93,10 @@
       "schedule": ["every weekend"]
     },
     {
+      "description": [
+        "Open updates of everything Renovate finds in GitHub Actions workflows, such as actions, container images and runner versions, at weekends without dashboard approval, and automerge them.",
+        "This covers every update type, majors included, unless a rule below says otherwise."
+      ],
       "autoApprove": true,
       "automerge": true,
       "dependencyDashboardApproval": false,
@@ -66,7 +105,11 @@
       "schedule": ["every weekend"]
     },
     {
-      "description": "Node.js updates in `devEngines.runtime`. Minor and patch releases are automerged on the same weekend cadence as devDependencies. Majors wait for dashboard approval: the dev runtime is what tests run on, and keeping it on the oldest supported line is what backs the `engines` claim.",
+      "description": [
+        "Node.js updates in `devEngines.runtime`.",
+        "Minor and patch releases are automerged on the same weekend cadence as devDependencies.",
+        "Majors wait for dashboard approval: the dev runtime is what tests run on, and keeping it on the oldest supported line is what backs the `engines` claim."
+      ],
       "autoApprove": true,
       "automerge": true,
       "dependencyDashboardApproval": false,
@@ -77,7 +120,12 @@
       "schedule": ["every weekend"]
     },
     {
-      "description": "`@types/node` is the Node.js API that `tsc` checks code against, so its major belongs with the oldest Node.js the code runs on: the `engines` floor, or the `devEngines` runtime where there is no `engines`. Both of those wait for dashboard approval before their major changes, but `@types/node` would otherwise automerge with the other devDependencies as soon as `workarounds:typesNodeVersioning` lets Renovate offer the next line, which happens when that line reaches LTS. Code could then call an API that the runtime it supports lacks, and `tsc` would not notice. `@types/node` majors wait for dashboard approval too, to be raised together with the runtime.",
+      "description": [
+        "`@types/node` is the Node.js API that `tsc` checks code against, so its major belongs with the oldest Node.js the code runs on: the `engines` floor, or the `devEngines` runtime where there is no `engines`.",
+        "Both of those wait for dashboard approval before their major changes, but `@types/node` would otherwise automerge with the other devDependencies as soon as `workarounds:typesNodeVersioning` lets Renovate offer the next line, which happens when that line reaches LTS.",
+        "Code could then call an API that the runtime it supports lacks, and `tsc` would not notice.",
+        "`@types/node` majors wait for dashboard approval too, to be raised together with the runtime."
+      ],
       "autoApprove": false,
       "automerge": false,
       "dependencyDashboardApproval": true,
@@ -86,7 +134,11 @@
       "matchUpdateTypes": ["major"]
     },
     {
-      "description": "`engines` declares which runtimes a package supports, so any change there is a compatibility decision and a breaking one when the floor rises. Every such update waits for dashboard approval and never automerges, whatever the update type. This overrides the patch rule above.",
+      "description": [
+        "`engines` declares which runtimes a package supports, so any change there is a compatibility decision and a breaking one when the floor rises.",
+        "Every such update waits for dashboard approval and never automerges, whatever the update type.",
+        "This overrides the patch rule above."
+      ],
       "autoApprove": false,
       "automerge": false,
       "dependencyDashboardApproval": true,
@@ -94,7 +146,10 @@
       "matchManagers": ["npm"]
     },
     {
-      "description": "The `node-version` input of `actions/setup-node` names the release line a workflow, or a published composite action, runs on. Major bumps there change the runtime for everything that uses it, so they wait for dashboard approval instead of automerging with the other GitHub Actions updates.",
+      "description": [
+        "The `node-version` input of `actions/setup-node` names the release line a workflow, or a published composite action, runs on.",
+        "Major bumps there change the runtime for everything that uses it, so they wait for dashboard approval instead of automerging with the other GitHub Actions updates."
+      ],
       "autoApprove": false,
       "automerge": false,
       "dependencyDashboardApproval": true,
