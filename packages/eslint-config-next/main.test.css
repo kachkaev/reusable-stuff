@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+@utility custom-utility {
+  color: red;
+}
