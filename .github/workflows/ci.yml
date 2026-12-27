@@ -48,26 +48,16 @@ jobs:
             exit 1
           fi
 
-      - name: Check cspell-words.txt for order and duplicates
+      - name: Run pnpm lint:cspell-words
         if: ${{ success() || failure() }}
         run: |
-          if ! LC_ALL=en_US.UTF-8 sort --check --ignore-case cspell-words.txt; then
+          if ! pnpm lint:cspell-words; then
             echo ''
             echo ''
             echo 'ℹ️ ℹ️ ℹ️'
-            echo 'The word above is out of order, which makes `cspell-words.txt` prone to merge conflicts.'
-            echo 'Please run the following locally and commit the result:'
-            echo '  LC_ALL=en_US.UTF-8 sort --ignore-case --output=cspell-words.txt cspell-words.txt'
-            echo 'ℹ️ ℹ️ ℹ️'
-            exit 1
-          fi
-
-          if LC_ALL=en_US.UTF-8 uniq --repeated --ignore-case cspell-words.txt | grep .; then
-            echo ''
-            echo ''
-            echo 'ℹ️ ℹ️ ℹ️'
-            echo 'The words above are listed in `cspell-words.txt` more than once.'
-            echo 'Please keep one spelling of each and commit the result.'
+            echo 'The word above is out of order or listed more than once (letter case is ignored).'
+            echo 'An unordered `cspell-words.txt` is prone to merge conflicts.'
+            echo 'Please run `pnpm fix:cspell-words` locally and commit the result.'
             echo 'ℹ️ ℹ️ ℹ️'
             exit 1
           fi
