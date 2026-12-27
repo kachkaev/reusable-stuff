@@ -1,21 +1,25 @@
 {
+  "extends": [
+    "@tsconfig/strictest/tsconfig.json",
+    "@tsconfig/node-ts/tsconfig.json"
+  ],
   "compilerOptions": {
-    "baseUrl": "./",
-    "declaration": true,
-    "esModuleInterop": true,
-    "importHelpers": true,
-    "jsx": "react",
-    "lib": ["dom", "esnext"],
-    "module": "esnext",
-    "moduleResolution": "node",
-    "noFallthroughCasesInSwitch": true,
-    "noImplicitReturns": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "paths": {
-      "*": ["src/*", "node_modules/*"]
-    },
-    "sourceMap": true,
-    "strict": true
-  }
+    "noEmit": true,
+    "noErrorTruncation": true,
+
+    // Unlike in packages, noUnusedLocals and noUnusedParameters stay on, because
+    // ESLint does not run on root files
+
+    // Check JavaScript files too, their types are in JSDoc comments
+    "allowJs": true,
+    "checkJs": true,
+
+    // Options that define available language features
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"]
+  },
+  // Only files directly in these folders. ESLint config packages have their own
+  // tsconfig.json. Dot-directories are listed because wildcards skip them.
+  "include": ["*", ".changeset/*"]
 }
