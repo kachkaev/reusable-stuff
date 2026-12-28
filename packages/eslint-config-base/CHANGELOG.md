@@ -1,5 +1,20 @@
 # @kachkaev/eslint-config-base
 
+## 2.1.0
+
+### Minor Changes
+
+- [#437](https://github.com/kachkaev/reusable-stuff/pull/437) [`16bf77d`](https://github.com/kachkaev/reusable-stuff/commit/16bf77ddcb3ebbda642c130ef459a7abc7e77374) - Lint `.mts` files. The generated config blocks were scoped to `.ts` and `.tsx`, so `.mts` files were silently skipped, or failed to parse when another config block matched them.
+
+### Patch Changes
+
+- [#527](https://github.com/kachkaev/reusable-stuff/pull/527) [`7c76912`](https://github.com/kachkaev/reusable-stuff/commit/7c76912d69d98625f71f05962867f810995e46f3) - Improve setup instructions and package contents
+
+  - READMEs: `eslint.config.ts` needs `jiti` with any Node.js version, and recent versions of NPM, PNPM and Yarn need a setting that allows git-hosted dependencies for now (see [#347](https://github.com/kachkaev/reusable-stuff/issues/347)).
+  - Config blocks defined in these packages now have readable names, which are shown in the ESLint config inspector.
+  - `generateConfigsForReact` in `@kachkaev/eslint-config-next` is deprecated, because it has always returned an empty array.
+  - Internal files (`eslint.config.ts` and `tsconfig.json`) are no longer published.
+
 ## 2.0.0
 
 ### Major Changes
