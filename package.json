@@ -26,7 +26,9 @@
     "lint:prettier": "prettier --cache --check \"**/*\"",
     "lint:tsc": "pnpm --no-bail --recursive lint:tsc",
     "prepare": "husky",
-    "test": "pnpm --no-bail --recursive test"
+    "test": "npm-run-all --continue-on-error \"test:*\"",
+    "test:packages": "pnpm --no-bail --recursive test",
+    "test:root": "node --test \".changeset/*.test.ts\" \"*.test.ts\""
   },
   "lint-staged": {
     "**": [

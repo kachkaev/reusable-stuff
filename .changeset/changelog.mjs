@@ -1,38 +1,62 @@
 import upstream from "@changesets/changelog-github";
 
 /** A line that opens a block of its own rather than continuing a paragraph. */
-const blockStart = /^\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|>|\||```|~~~)/;
+const blockStart = /^\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|>|\|)/;
+
+/** A line that the next one never continues: a heading or a table row. */
+const singleLineBlock = /^\s*(?:#{1,6}\s|\|)/;
+
+/**
+ * Captures the marker of a line that opens a fenced code block. Backticks later
+ * in the line mean that it starts with inline code instead: ```like this```.
+ */
+const openingFence = /^\s*(`{3,}(?=[^`]*$)|~{3,})/;
+
+/** A fence is closed by at least as many of the same characters, on their own. */
+const closesFence = (line, openingMarker) => {
+  const text = line.trim();
+  return (
+    text.length >= openingMarker.length &&
+    text === openingMarker[0].repeat(text.length)
+  );
+};
 
 /**
  * Joins the lines of each paragraph into one. Changeset summaries keep the
  * repo's one-sentence-per-line Markdown, which renders as one paragraph in
  * CHANGELOG.md, but GitHub turns every newline of a release's notes into a
- * line break. Lists, headings, quotes, tables and code blocks stay as written,
- * and so do lines that end in a hard break.
+ * line break. List items, headings, quotes and table rows still start on their
+ * own line, and code blocks stay as written. A line that ends in a backslash,
+ * which is a hard break, is not joined with the next one. Two trailing spaces
+ * do not work as one: changelog-github trims them before we see them.
  */
 export const joinParagraphLines = (markdown) => {
   const lines = [];
-  let inFence = false;
+  let fenceMarker;
+  let canContinue = false;
   for (const line of markdown.split("\n")) {
-    const fence = /^\s*(?:```|~~~)/.test(line);
-    const previous = lines.at(-1);
-    if (
-      !inFence &&
-      !fence &&
-      line.trim() !== "" &&
-      !blockStart.test(line) &&
-      previous !== undefined &&
-      previous.trim() !== "" &&
-      !/^\s*(?:#{1,6}\s|\||```|~~~)/.test(previous) &&
-      !/(?: {2}|\\)$/.test(previous)
-    ) {
-      lines[lines.length - 1] = `${previous.trimEnd()} ${line.trim()}`;
+    if (fenceMarker !== undefined) {
+      lines.push(line);
+      if (closesFence(line, fenceMarker)) {
+        fenceMarker = undefined;
+      }
       continue;
     }
-    if (fence) {
-      inFence = !inFence;
+
+    fenceMarker = openingFence.exec(line)?.[1];
+    if (fenceMarker !== undefined) {
+      lines.push(line);
+      canContinue = false;
+      continue;
     }
-    lines.push(line);
+
+    if (canContinue && line.trim() !== "" && !blockStart.test(line)) {
+      lines.push(`${lines.pop().trimEnd()} ${line.trim()}`);
+    } else {
+      lines.push(line);
+    }
+    canContinue =
+      line.trim() !== "" && !singleLineBlock.test(line) && !line.endsWith("\\");
   }
   return lines.join("\n");
 };
@@ -48,9 +72,8 @@ export default {
 
     return joinParagraphLines(
       line.replace(/ Thanks (\[@.+?)! - /, (_, authors) => {
-        // changelog-github v1 separates authors with ", ", v2 with ","
         const remainingAuthors = authors
-          .split(/, ?/)
+          .split(", ")
           .filter(
             (author) =>
               !excludedAuthors.some((name) => author.startsWith(`[@${name}]`)),
