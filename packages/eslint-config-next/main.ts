@@ -9,7 +9,7 @@ import eslintPluginNext from "@next/eslint-plugin-next";
 import type { Linter } from "eslint";
 import { defineConfig } from "eslint/config";
 import eslintPluginBetterTailwindcss from "eslint-plugin-better-tailwindcss";
-import eslintPluginReact from "eslint-plugin-react";
+import eslintPluginReact from "eslint-plugin-react"; // Temporary git-hosted fork, see https://github.com/kachkaev/reusable-stuff/issues/347
 import eslintPluginReactHooks from "eslint-plugin-react-hooks";
 import { tailwind4 } from "tailwind-csstree";
 
@@ -50,6 +50,9 @@ const ruleArgsForUnicornImportStyle = [
   },
 ] as const;
 
+/**
+ * @deprecated Always returns an empty array. React rules are included in `generateNextConfigs`.
+ */
 export function generateConfigsForReact(): Linter.Config[] {
   return [];
 }
@@ -83,12 +86,12 @@ export function generateNextConfigs({
       files: ["**/*.{mts,ts,tsx}"],
       extends: [
         {
-          name: "@kachkaev/eslint-config-next -> ignores",
+          name: "ignores",
           ignores: [".next/", ".velite/", ".vercel/"],
         },
 
         {
-          name: "@kachkaev/eslint-config-next -> react -> base rule overrides",
+          name: "base config overrides",
           rules: {
             "no-restricted-syntax": [...ruleArgsForNoRestrictedSyntax],
 
@@ -99,14 +102,14 @@ export function generateNextConfigs({
 
         eslintReactEslintPlugin.configs["strict-type-checked"],
         {
-          name: "@kachkaev/eslint-config-next -> react -> @eslint-react plugin extras",
+          name: "@eslint-react overrides",
           rules: {
             "@eslint-react/no-missing-component-display-name": "warn",
           },
         },
 
         {
-          name: "@kachkaev/eslint-config-next -> next -> plugin",
+          name: "@next/next",
           plugins: {
             "@next/next": eslintPluginNext,
           },
@@ -121,7 +124,7 @@ export function generateNextConfigs({
         eslintPluginReact.configs.flat["recommended"] ?? {},
         eslintPluginReact.configs.flat["jsx-runtime"] ?? {},
         {
-          name: "@kachkaev/eslint-config-next -> react -> react plugin extras",
+          name: "react overrides",
           rules: {
             "react/display-name": "off", // Handled by @eslint-react/no-missing-component-display-name
             "react/jsx-key": "off", // Handled by @eslint-react/no-missing-key
@@ -142,7 +145,7 @@ export function generateNextConfigs({
         eslintPluginReactHooks.configs.flat.recommended,
 
         {
-          name: "@kachkaev/eslint-config-next -> react -> @typescript-eslint/explicit-module-boundary-types override",
+          name: "tsx files",
           files: ["**/*.tsx"],
           rules: {
             "@typescript-eslint/explicit-module-boundary-types": "off",
@@ -150,7 +153,7 @@ export function generateNextConfigs({
         },
 
         {
-          name: "@kachkaev/eslint-config-next -> next -> import/no-default-export override",
+          name: "next files with default exports",
           files: [
             // https://nextjs.org/docs/app/api-reference/file-conventions
             "app/**/{default,error,forbidden,global-error,global-not-found,layout,loading,not-found,page,template,unauthorized}.tsx",
@@ -167,7 +170,7 @@ export function generateNextConfigs({
 
         tailwindcssEntryPoint
           ? {
-              name: "@kachkaev/eslint-config-next -> tailwindcss",
+              name: "tailwindcss",
               plugins: {
                 "better-tailwindcss": eslintPluginBetterTailwindcss,
               },
@@ -183,7 +186,7 @@ export function generateNextConfigs({
               rules: ruleArgsForBetterTailwindcss,
             }
           : {
-              name: "@kachkaev/eslint-config-next -> tailwindcss (skipped)",
+              name: "tailwindcss (skipped)",
             },
       ],
     }),
@@ -191,7 +194,7 @@ export function generateNextConfigs({
     // Classes in `@apply` directives (https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/parsers/css.md)
     tailwindcssEntryPoint
       ? {
-          name: "@kachkaev/eslint-config-next -> tailwindcss -> css",
+          name: "@kachkaev/eslint-config-next > tailwindcss in css files",
           files: ["**/*.css"],
           language: "css/css",
           languageOptions: {
@@ -210,7 +213,7 @@ export function generateNextConfigs({
           rules: ruleArgsForBetterTailwindcss,
         }
       : {
-          name: "@kachkaev/eslint-config-next -> tailwindcss -> css (skipped)",
+          name: "@kachkaev/eslint-config-next > tailwindcss in css files (skipped)",
         },
   ];
 }

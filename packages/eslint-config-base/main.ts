@@ -4,7 +4,7 @@ import stylisticEslintPlugin from "@stylistic/eslint-plugin";
 import type { Linter } from "eslint";
 import { defineConfig } from "eslint/config";
 import eslintPluginCheckFile from "eslint-plugin-check-file";
-import eslintPluginImport from "eslint-plugin-import";
+import eslintPluginImport from "eslint-plugin-import"; // Temporary git-hosted fork, see https://github.com/kachkaev/reusable-stuff/issues/347
 import eslintPluginRegexp from "eslint-plugin-regexp";
 import eslintPluginSimpleImportSort from "eslint-plugin-simple-import-sort";
 import eslintPluginUnicorn from "eslint-plugin-unicorn";
@@ -104,20 +104,22 @@ export const ruleArgsForNoRestrictedImports = [
   },
 ] as const;
 
+const regexForHexColorWithUpperCase =
+  "/#[0-9a-fA-F]{0,7}[A-F][0-9a-fA-F]{0,7}/";
+
+const messageForHexColor =
+  // eslint-disable-next-line no-restricted-syntax -- The rule is triggered in its own definition
+  "Please define color HEX codes in lower case for consistency (e.g. #ABCD12 → #abcd12)";
+
 export const ruleArgsForNoRestrictedSyntax = [
   "warn",
   {
-    selector: "Literal[value=/#[0-9a-fA-F]{0,7}[A-F][0-9a-fA-F]{0,7}/]",
-    message:
-      // eslint-disable-next-line no-restricted-syntax -- The rule is triggered in its own definition
-      "Please define color HEX codes in lower case for consistency (e.g. #ABCD12 → #abcd12)",
+    selector: `Literal[value=${regexForHexColorWithUpperCase}]`,
+    message: messageForHexColor,
   },
   {
-    selector:
-      "TemplateElement[value.raw=/#[0-9a-fA-F]{0,7}[A-F][0-9a-fA-F]{0,7}/]",
-    message:
-      // eslint-disable-next-line no-restricted-syntax -- The rule is triggered in its own definition
-      "Please define color HEX codes in lower case for consistency (e.g. #ABCD12 → #abcd12)",
+    selector: `TemplateElement[value.raw=${regexForHexColorWithUpperCase}]`,
+    message: messageForHexColor,
   },
   {
     selector: "TSIntersectionType > TSStringKeyword",
@@ -154,17 +156,19 @@ export function generateBaseConfigs({
 } = {}): Linter.Config[] {
   // `extends` scopes every block below to TypeScript files, so that configs for other languages
   // (e.g. CSS) can be added alongside without JS rules crashing on them. Blocks that only contain
-  // `ignores` are left global by ESLint.
+  // `ignores` (and `name`) are left global by ESLint. ESLint prefixes block names with the name below.
   return defineConfig({
     name: "@kachkaev/eslint-config-base",
     files: ["**/*.{mts,ts,tsx}"],
     extends: [
       {
+        name: "ignores",
         ignores: ["dist/", "node_modules/"],
       },
 
       eslintJs.configs.recommended,
       {
+        name: "eslint overrides",
         rules: {
           curly: "warn",
           eqeqeq: "error",
@@ -188,6 +192,7 @@ export function generateBaseConfigs({
 
       replaceErrorWithWarn(eslintPluginEslintCommentsConfigs.recommended),
       {
+        name: "eslint-comments overrides",
         rules: {
           "@eslint-community/eslint-comments/no-unused-disable": "warn",
           "@eslint-community/eslint-comments/require-description": [
@@ -198,6 +203,7 @@ export function generateBaseConfigs({
       },
 
       {
+        name: "check-file",
         plugins: {
           "check-file": eslintPluginCheckFile,
         },
@@ -218,6 +224,7 @@ export function generateBaseConfigs({
       },
 
       {
+        name: "stylistic",
         plugins: {
           "@stylistic": stylisticEslintPlugin,
         },
@@ -244,6 +251,7 @@ export function generateBaseConfigs({
       ...tseslint.configs.strictTypeChecked,
       ...replaceErrorWithWarn(tseslint.configs.stylisticTypeChecked),
       {
+        name: "typescript-eslint overrides",
         rules: {
           // Included in typescript-eslint presets; listed here because of custom config
           "@typescript-eslint/array-type": [
@@ -254,13 +262,18 @@ export function generateBaseConfigs({
             "warn",
             {
               "ts-expect-error": { descriptionFormat: String.raw`^ -- [\S]` },
-              "ts-ignore": "allow-with-description", // Autofixed via @typescript-eslint/prefer-ts-expect-error
+              "ts-ignore": "allow-with-description",
               minimumDescriptionLength: 10,
             },
+          ],
+          "@typescript-eslint/consistent-type-assertions": [
+            "warn",
+            { assertionStyle: "never" },
           ],
           "@typescript-eslint/consistent-type-definitions": ["warn", "type"],
           "@typescript-eslint/no-deprecated": "off",
           "@typescript-eslint/no-inferrable-types": "off",
+          "@typescript-eslint/no-unused-expressions": "warn",
           "@typescript-eslint/no-unused-vars": [
             "warn",
             { ignoreRestSiblings: true, caughtErrors: "all" },
@@ -268,16 +281,11 @@ export function generateBaseConfigs({
           "@typescript-eslint/restrict-template-expressions": ["error", {}], // Use default options instead of strict ones
 
           // Not included in typescript-eslint; enabled in this config
-          "@typescript-eslint/consistent-type-assertions": [
-            "warn",
-            { assertionStyle: "never" },
-          ],
           "@typescript-eslint/consistent-type-imports": "warn",
           "@typescript-eslint/explicit-module-boundary-types": "warn",
           "@typescript-eslint/naming-convention": ruleArgsForNamingConvention,
           "@typescript-eslint/no-import-type-side-effects": "warn",
           "@typescript-eslint/no-shadow": "error",
-          "@typescript-eslint/no-unused-expressions": "warn",
           "@typescript-eslint/no-use-before-define": "warn",
         },
       },
@@ -285,6 +293,7 @@ export function generateBaseConfigs({
       eslintPluginImport.flatConfigs.recommended,
       eslintPluginImport.flatConfigs.typescript,
       {
+        name: "import overrides",
         rules: {
           "import/namespace": "off", // Handled by TypeScript + see https://github.com/import-js/eslint-plugin-import/issues/3135
           "import/no-unresolved": "off", // Handled by TypeScript + see https://github.com/import-js/eslint-plugin-import/issues/3135
@@ -309,6 +318,7 @@ export function generateBaseConfigs({
       eslintPluginRegexp.configs.recommended,
 
       {
+        name: "simple-import-sort",
         plugins: {
           "simple-import-sort": eslintPluginSimpleImportSort,
         },
@@ -331,6 +341,7 @@ export function generateBaseConfigs({
 
       replaceErrorWithWarn(eslintPluginUnicorn.configs.recommended),
       {
+        name: "unicorn overrides",
         rules: {
           "unicorn/better-regex": "off", // https://github.com/sindresorhus/eslint-plugin-unicorn/issues/1852
           "unicorn/catch-error-name": "off", // https://github.com/sindresorhus/eslint-plugin-unicorn/issues/2149
@@ -346,6 +357,7 @@ export function generateBaseConfigs({
       },
 
       {
+        name: "tests, scripts and config files",
         files: [
           "**/*.config.{mts,ts}",
           "**/*.test.{mts,ts,tsx}",
@@ -367,6 +379,7 @@ export function generateBaseConfigs({
       },
 
       {
+        name: "files with default exports",
         files: [
           "*.config.{mts,ts}",
           "**/*.d.{mts,ts}",
@@ -379,6 +392,7 @@ export function generateBaseConfigs({
       },
 
       {
+        name: "declaration files",
         files: ["**/*.d.{mts,ts}"],
         rules: {
           "@typescript-eslint/consistent-type-definitions": "off", // Useful to extend third-party interfaces
@@ -388,7 +402,7 @@ export function generateBaseConfigs({
       },
 
       {
-        name: "@kachkaev/eslint-config-base -> language options",
+        name: "language options",
         languageOptions: {
           parser: tseslint.parser,
           parserOptions: {
