@@ -15,10 +15,15 @@
   "type": "module",
   "main": "main.ts",
   "types": "main.ts",
+  "files": [
+    "CHANGELOG.md",
+    "main.ts"
+  ],
   "scripts": {
     "fix:eslint": "eslint --max-warnings=0 --fix",
     "lint:eslint": "eslint --max-warnings=0",
-    "lint:tsc": "tsc --noEmit"
+    "lint:tsc": "tsc --noEmit",
+    "test": "node --test"
   },
   "dependencies": {
     "@eslint-react/eslint-plugin": "^5.30.10",
