@@ -200,6 +200,18 @@ importers:
       '@manypkg/cli':
         specifier: 0.25.1
         version: 0.25.1
+      '@tsconfig/node-ts':
+        specifier: 23.6.5
+        version: 23.6.5
+      '@tsconfig/strictest':
+        specifier: 2.0.9
+        version: 2.0.9
+      '@types/node':
+        specifier: 24.19.5
+        version: 24.19.5
+      '@typescript/native':
+        specifier: npm:typescript@7.1.2
+        version: typescript@7.1.2
       cspell:
         specifier: 10.7.0
         version: 10.7.0
