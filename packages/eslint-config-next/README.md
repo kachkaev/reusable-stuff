@@ -25,16 +25,27 @@ It is assumed that all files are written in TypeScript and use ESM (not CommonJS
 
     ```sh
     ## If you use NPM
-    npm install -D eslint @kachkaev/eslint-config-next
+    npm install -D eslint jiti @kachkaev/eslint-config-next
     
     ## If you use PNPM
-    pnpm add -D eslint @kachkaev/eslint-config-next
+    pnpm add -D eslint jiti @kachkaev/eslint-config-next
     
     ## If you use Yarn
-    yarn add -D eslint @kachkaev/eslint-config-next
+    yarn add -D eslint jiti @kachkaev/eslint-config-next
     ```
 
-    > If you don't keep your Node.js runtime up-to-date, you might need to install `jiti` to enable `*.ts` files -- see [ESLint docs](https://eslint.org/docs/latest/use/configure/configuration-files#typescript-configuration-files) for details.
+    > [`jiti`](https://www.npmjs.com/package/jiti) is required even if your Node.js version can run TypeScript.
+    > ESLint uses it to load `eslint.config.ts` (see [ESLint docs](https://eslint.org/docs/latest/use/configure/configuration-files#typescript-configuration-files)).
+    > Node.js cannot replace it here, because this package is published as TypeScript and Node.js does not strip types from files in `node_modules`.
+
+    > Some ESLint plugins have no release that supports ESLint 10 yet, so they are temporarily installed from git-hosted forks (see [#347](https://github.com/kachkaev/reusable-stuff/issues/347)).
+    > Recent package managers block such dependencies by default, so you need to allow them before installing:
+    >
+    > - NPM 12+: add `allow-git=all` to `.npmrc`
+    > - PNPM 11+: add `blockExoticSubdeps: false` to `pnpm-workspace.yaml`
+    > - Yarn 4.14+: add `approvedGitRepositories: ["https://github.com/kachkaev/*"]` to `.yarnrc.yml`
+    >
+    > The NPM and PNPM settings allow git-hosted transitive dependencies for your whole project, not just for this package, so please review lockfile diffs for unexpected ones.
 
     > If you use TypeScript 7 (the native compiler), keep the TypeScript 6 JavaScript API installed under the `typescript` name, because [typescript-eslint](https://typescript-eslint.io) depends on it.
     > The aliases recommended in the [TypeScript 7 announcement](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) make `tsc` run the native compiler while ESLint keeps working:
@@ -73,7 +84,7 @@ It is assumed that all files are written in TypeScript and use ESM (not CommonJS
     ```
 
     > To add project-specific configs, wrap the result in [`defineConfig`](https://eslint.org/docs/latest/use/configure/configuration-files#configuration-file) from ESLint.
-    > The generated configs are scoped to `*.ts` and `*.tsx` files, so configs for other languages can be added alongside:
+    > The generated configs are scoped to `*.ts`, `*.mts` and `*.tsx` files (plus `*.css` if you set `tailwindcssEntryPoint`, see below), so configs for other languages can be added alongside:
     >
     > ```ts
     > import { generateNextConfigs } from "@kachkaev/eslint-config-next";
